@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Identify — {{ brand.BRAND_NAME }}{% endblock %}
+{% block content %}
+
+<section class="max-w-3xl mx-auto mb-8 animate-fadeSlideUp">
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-mono bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 mb-3">
+    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+    <span>MODULE // SIGNATURE_IDENTIFY</span>
+  </div>
+  <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">Identify a hash</h1>
+  <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+    Paste a hash value below. We'll match its length and format against known signatures and score the most likely type.
+  </p>
+</section>
+
+<section class="max-w-3xl mx-auto mb-6 animate-fadeSlideUp">
+  <div class="cyber-card rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+    <form id="identifyForm" class="space-y-4">
+      <div>
+        <label for="hashValue" class="block text-xs font-mono uppercase tracking-wider text-emerald-300/90 mb-2">
+          Hash value
+        </label>
+        <div class="relative">
+          <input type="text" id="hashValue" name="value"
+                 class="w-full rounded-xl bg-[#050911] border border-slate-700/80 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3.5 font-mono text-sm text-emerald-200 placeholder-slate-600 outline-none transition-all duration-200"
+                 placeholder="e.g. 5f4dcc3b5aa765d61d8327deb882cf99" autocomplete="off" required>
+        </div>
+      </div>
+
+      <button type="submit" id="identifyBtn"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl text-sm font-mono font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_24px_-4px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">
+        <svg id="identifyBtnIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <span id="identifyBtnSpinner" class="hidden w-4 h-4 rounded-full border-2 border-slate-950/30 border-t-slate-950 animate-spin"></span>
+        <span id="identifyBtnText">Identify</span>
+      </button>
+    </form>
+
+    <!-- Inline Scan Progress Bar (Active during request) -->
+    <div id="identifyProgressWrap" class="hidden mt-4 pt-4 border-t border-slate-800/80">
+      <div class="flex items-center justify-between text-[11px] font-mono text-emerald-300 mb-1.5">
+        <span class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full border-2 border-emerald-400/30 border-t-emerald-400 animate-spin"></span>
+          <span>SCANNING_HASH_SIGNATURES</span>
+        </span>
+        <span class="text-cyan-400">IN PROGRESS</span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+        <div class="h-full w-1/2 rounded-full bg-gradient-to-r from-emerald-500 via-teal-300 to-cyan-400 animate-progressBar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="resultArea" class="max-w-3xl mx-auto"></section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const form = document.getElementById('identifyForm');
+const resultArea = document.getElementById('resultArea');
+const identifyBtn = document.getElementById('identifyBtn');
+const identifyBtnIcon = document.getElementById('identifyBtnIcon');
+const identifyBtnSpinner = document.getElementById('identifyBtnSpinner');
+const identifyBtnText = document.getElementById('identifyBtnText');
+const identifyProgressWrap = document.getElementById('identifyProgressWrap');
+
+function setScanningState(scanning, message = 'Analyzing hash signature…') {
+  if (identifyBtn) identifyBtn.disabled = scanning;
+  if (identifyBtnIcon) identifyBtnIcon.classList.toggle('hidden', scanning);
+  if (identifyBtnSpinner) identifyBtnSpinner.classList.toggle('hidden', !scanning);
+  if (identifyBtnText) identifyBtnText.textContent = scanning ? 'Scanning…' : 'Identify';
+  if (identifyProgressWrap) identifyProgressWrap.classList.toggle('hidden', !scanning);
+
+  if (scanning) {
+    if (window.CyberUI) window.CyberUI.showLoader(message);
+    else if (typeof showLoader === 'function') showLoader(message);
+  } else {
+    if (window.CyberUI) window.CyberUI.hideLoader();
+    else if (typeof hideLoader === 'function') hideLoader();
+  }
+}
+
+function renderErrorCard(msg) {
+  return `
+    <div class="cyber-card rounded-2xl p-6 border-rose-500/40 animate-fadeSlideUp">
+      <div class="flex items-start gap-3.5">
+        <div class="shrink-0 w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-rose-300 mb-1">Request Failed</h3>
+          <p class="text-sm font-mono text-slate-400">${msg}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const value = document.getElementById('hashValue').value.trim();
+  if (!value) return;
+
+  setScanningState(true, 'Analyzing hash signature…');
+  try {
+    const res = await fetch('/api/identify', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({value})
+    });
+    const data = await res.json();
+    setScanningState(false);
+
+    if (!res.ok) {
+      resultArea.innerHTML = typeof errorCard === 'function'
+        ? errorCard(data.error || 'Something went wrong.')
+        : renderErrorCard(data.error || 'Something went wrong.');
+      return;
+    }
+
+    if (!data.best) {
+      resultArea.innerHTML = `
+        <div class="cyber-card rounded-2xl p-7 text-center animate-fadeSlideUp">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-1">Could not identify this hash</h3>
+          <p class="text-sm text-slate-400">No known hash type matches this input's length or format.</p>
+        </div>`;
+      return;
+    }
+
+    const starSvg = `
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+      </svg>`;
+
+    const guessRows = data.guesses.map(g => {
+      const isBest = g.name === data.best.name;
+      const pct = Math.min(100, Math.max(0, Number(g.confidence) || 0));
+      return `
+        <div class="rounded-xl p-4 border transition-all duration-300 ${isBest
+          ? 'bg-emerald-500/[0.07] border-emerald-500/40 shadow-[0_0_20px_-8px_rgba(16,185,129,0.35)]'
+          : 'bg-[#050911]/80 border-slate-800/90'}">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-2 font-mono text-sm font-semibold ${isBest ? 'text-emerald-300' : 'text-slate-200'}">
+              ${isBest ? starSvg : ''}
+              <span>${g.name}</span>
+            </div>
+            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${isBest
+              ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30'
+              : 'bg-slate-800 text-slate-300 border border-slate-700'}">${pct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden mb-2">
+            <div class="h-full rounded-full transition-all duration-700 ${isBest
+              ? 'bg-gradient-to-r from-emerald-500 to-cyan-400'
+              : 'bg-slate-500'}" style="width:${pct}%"></div>
+          </div>
+          <div class="text-xs text-slate-400 leading-relaxed">${g.note}</div>
+        </div>`;
+    }).join('');
+
+    resultArea.innerHTML = `
+      <div class="cyber-card rounded-2xl p-6 sm:p-7 animate-fadeSlideUp">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-800/90">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Best match: ${data.best.name} (${data.best.confidence}%)</span>
+          </div>
+          <span class="text-xs font-mono text-slate-500">Saved to history (id ${data.saved_id}).</span>
+        </div>
+
+        <div class="space-y-3">
+          ${guessRows}
+        </div>
+      </div>`;
+  } catch (err) {
+    setScanningState(false);
+    resultArea.innerHTML = typeof errorCard === 'function'
+      ? errorCard('Network error — is the server running?')
+      : renderErrorCard('Network error — is the server running?');
+  }
+});
+</script>
+{% endblock %}

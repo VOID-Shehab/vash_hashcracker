@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Crack — {{ brand.BRAND_NAME }}{% endblock %}
+{% block content %}
+
+<section class="max-w-3xl mx-auto mb-8 animate-fadeSlideUp">
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-mono bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 mb-3">
+    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 11-4 0 2 2 0 014 0zm-2 4v10m-4-4h8" />
+    </svg>
+    <span>MODULE // DICTIONARY_ATTACK</span>
+  </div>
+  <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">Crack a hash</h1>
+  <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+    Run a dictionary attack against a hash using a wordlist. Large wordlists are split across your CPU cores automatically.
+  </p>
+</section>
+
+<section class="max-w-3xl mx-auto mb-6 animate-fadeSlideUp">
+  <div class="cyber-card rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+    <form id="crackForm" class="space-y-5">
+      <div>
+        <label for="crackValue" class="block text-xs font-mono uppercase tracking-wider text-emerald-300/90 mb-2">
+          Hash value
+        </label>
+        <input type="text" id="crackValue" name="value"
+               class="w-full rounded-xl bg-[#050911] border border-slate-700/80 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3.5 font-mono text-sm text-emerald-200 placeholder-slate-600 outline-none transition-all duration-200"
+               placeholder="e.g. 5f4dcc3b5aa765d61d8327deb882cf99" autocomplete="off" required>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="hashType" class="block text-xs font-mono uppercase tracking-wider text-emerald-300/90 mb-2">
+            Hash type
+          </label>
+          <select id="hashType" name="type"
+                  class="w-full rounded-xl bg-[#050911] border border-slate-700/80 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3 font-mono text-sm text-slate-200 outline-none transition-all duration-200" required>
+            {% for t in hash_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="saltValue" class="block text-xs font-mono uppercase tracking-wider text-emerald-300/90 mb-2">
+            Salt <span class="text-slate-500 normal-case font-sans">(optional, not for bcrypt)</span>
+          </label>
+          <input type="text" id="saltValue" name="salt"
+                 class="w-full rounded-xl bg-[#050911] border border-slate-700/80 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition-all duration-200"
+                 placeholder="none">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-mono uppercase tracking-wider text-emerald-300/90 mb-2">
+          Wordlist
+        </label>
+        <div class="inline-flex p-1 rounded-xl bg-[#050911] border border-slate-800 mb-3" id="wordlistTabs">
+          <button type="button"
+                  class="tab active px-4 py-2 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition-all cursor-pointer [&.active]:bg-emerald-500/15 [&.active]:text-emerald-300 [&.active]:border [&.active]:border-emerald-500/35"
+                  data-mode="builtin">Use built-in</button>
+          <button type="button"
+                  class="tab px-4 py-2 rounded-lg text-xs font-mono font-semibold text-slate-400 hover:text-white transition-all cursor-pointer [&.active]:bg-emerald-500/15 [&.active]:text-emerald-300 [&.active]:border [&.active]:border-emerald-500/35"
+                  data-mode="upload">Upload my own</button>
+        </div>
+
+        <div id="builtinPanel">
+          <select id="builtinWordlist" name="builtin_wordlist"
+                  class="w-full rounded-xl bg-[#050911] border border-slate-700/80 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3 font-mono text-sm text-slate-200 outline-none transition-all duration-200">
+            {% for w in wordlists %}<option value="{{ w }}">{{ w }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div id="uploadPanel" style="display:none;">
+          <input type="file" id="wordlistFile" name="wordlist_file" accept=".txt"
+                 class="w-full rounded-xl bg-[#050911] border border-dashed border-slate-700 hover:border-emerald-500/50 px-4 py-3 font-mono text-xs text-slate-300 file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border file:border-emerald-500/30 file:text-xs file:font-mono file:font-semibold file:bg-emerald-500/10 file:text-emerald-300 hover:file:bg-emerald-500/20 outline-none transition-all cursor-pointer">
+        </div>
+      </div>
+
+      <button type="submit" id="crackBtn"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl text-sm font-mono font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_24px_-4px_rgba(16,185,129,0.55)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">
+        <svg id="crackBtnIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span id="crackBtnSpinner" class="hidden w-4 h-4 rounded-full border-2 border-slate-950/30 border-t-slate-950 animate-spin"></span>
+        <span id="crackBtnText">Start cracking</span>
+      </button>
+    </form>
+
+    <!-- Live Cracking Progress Strip -->
+    <div id="crackProgressWrap" class="hidden mt-5 pt-4 border-t border-slate-800/80">
+      <div class="flex items-center justify-between text-[11px] font-mono text-emerald-300 mb-2">
+        <span class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-emerald-400/30 border-t-emerald-400 animate-spin"></span>
+          <span>BRUTE_DICT_WORKER_ACTIVE</span>
+        </span>
+        <span class="text-cyan-400 animate-pulse">RUNNING…</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div class="h-full w-1/2 rounded-full bg-gradient-to-r from-emerald-500 via-teal-300 to-cyan-400 animate-progressBar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="resultArea" class="max-w-3xl mx-auto"></section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const tabs = document.querySelectorAll('#wordlistTabs .tab');
+const builtinPanel = document.getElementById('builtinPanel');
+const uploadPanel = document.getElementById('uploadPanel');
+const crackBtn = document.getElementById('crackBtn');
+const crackBtnIcon = document.getElementById('crackBtnIcon');
+const crackBtnSpinner = document.getElementById('crackBtnSpinner');
+const crackBtnText = document.getElementById('crackBtnText');
+const crackProgressWrap = document.getElementById('crackProgressWrap');
+let mode = 'builtin';
+
+tabs.forEach(tab => tab.addEventListener('click', () => {
+  tabs.forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  mode = tab.dataset.mode;
+  builtinPanel.style.display = mode === 'builtin' ? '' : 'none';
+  uploadPanel.style.display = mode === 'upload' ? '' : 'none';
+}));
+
+function setCrackingState(active, msg = 'Running dictionary attack…') {
+  if (crackBtn) crackBtn.disabled = active;
+  if (crackBtnIcon) crackBtnIcon.classList.toggle('hidden', active);
+  if (crackBtnSpinner) crackBtnSpinner.classList.toggle('hidden', !active);
+  if (crackBtnText) crackBtnText.textContent = active ? 'Cracking…' : 'Start cracking';
+  if (crackProgressWrap) crackProgressWrap.classList.toggle('hidden', !active);
+
+  if (active) {
+    if (window.CyberUI) window.CyberUI.showLoader(msg);
+    else if (typeof showLoader === 'function') showLoader(msg);
+  } else {
+    if (window.CyberUI) window.CyberUI.hideLoader();
+    else if (typeof hideLoader === 'function') hideLoader();
+  }
+}
+
+function renderErrorCard(msg) {
+  return `
+    <div class="cyber-card rounded-2xl p-6 border-rose-500/40 animate-fadeSlideUp">
+      <div class="flex items-start gap-3.5">
+        <div class="shrink-0 w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-rose-300 mb-1">Error</h3>
+          <p class="text-sm font-mono text-slate-400">${escapeHtml(msg)}</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+const form = document.getElementById('crackForm');
+const resultArea = document.getElementById('resultArea');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  fd.set('wordlist_choice', mode);
+
+  const hashType = document.getElementById('hashType').value;
+  const salt = document.getElementById('saltValue').value.trim();
+  if (hashType === 'bcrypt' && salt) {
+    resultArea.innerHTML = typeof errorCard === 'function'
+      ? errorCard('bcrypt already embeds its own salt — clear the salt field.')
+      : renderErrorCard('bcrypt already embeds its own salt — clear the salt field.');
+    return;
+  }
+
+  setCrackingState(true, 'Running dictionary attack…');
+  try {
+    const res = await fetch('/api/crack', {method: 'POST', body: fd});
+    const data = await res.json();
+    setCrackingState(false);
+
+    if (!res.ok) {
+      resultArea.innerHTML = typeof errorCard === 'function'
+        ? errorCard(data.error || 'Something went wrong.')
+        : renderErrorCard(data.error || 'Something went wrong.');
+      return;
+    }
+
+    if (data.found) {
+      resultArea.innerHTML = `
+        <div class="cyber-card rounded-2xl p-7 border-emerald-500/40 text-center animate-fadeSlideUp">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-emerald-300 mb-3">Password found!</h3>
+          <div class="inline-block px-5 py-3 rounded-xl bg-[#050911] border border-emerald-500/35 font-mono text-base font-bold text-white tracking-wide mb-3 select-all">
+            ${escapeHtml(data.password)}
+          </div>
+          <p class="text-xs font-mono text-slate-400">Took ${data.elapsed_seconds}s · Saved to history (id ${data.saved_id}).</p>
+        </div>`;
+    } else {
+      resultArea.innerHTML = `
+        <div class="cyber-card rounded-2xl p-7 border-rose-500/35 text-center animate-fadeSlideUp">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-rose-300 mb-1.5">Not found</h3>
+          <p class="text-sm text-slate-400 mb-3">No word in the wordlist produced a match.</p>
+          <p class="text-xs font-mono text-slate-500">Took ${data.elapsed_seconds}s · Saved to history (id ${data.saved_id}).</p>
+        </div>`;
+    }
+  } catch (err) {
+    setCrackingState(false);
+    resultArea.innerHTML = typeof errorCard === 'function'
+      ? errorCard('Network error — is the server running?')
+      : renderErrorCard('Network error — is the server running?');
+  }
+});
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+</script>
+{% endblock %}

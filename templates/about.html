@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}About — {{ brand.BRAND_NAME }}{% endblock %}
+{% block content %}
+
+<section class="max-w-5xl mx-auto mb-8 animate-fadeSlideUp">
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md text-xs font-mono bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 mb-3">
+    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    </svg>
+    <span>MODULE // SYSTEM_OVERVIEW</span>
+  </div>
+  <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">About {{ brand.BRAND_NAME }}</h1>
+  <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+    A graduation project by <strong class="text-emerald-300 font-semibold">{{ brand.TEAM_NAME }}</strong>.
+  </p>
+</section>
+
+<!-- Core Modules Grid -->
+<section class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 mb-6 animate-fadeSlideUp">
+  <!-- Identification -->
+  <div class="cyber-card rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white">Identification</h3>
+    </div>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      Matches a hash's length and format against known signatures (MD5, SHA‑1, SHA‑256, NTLM, bcrypt) and scores conflicting possibilities — e.g. MD5 vs. NTLM both being 32 hex characters.
+    </p>
+  </div>
+
+  <!-- Cracking -->
+  <div class="cyber-card rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 11-4 0 2 2 0 014 0zm-2 4v10m-4-4h8" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white">Cracking</h3>
+    </div>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      A pure-Python dictionary attack, parallelized with <code class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 font-mono text-xs text-emerald-300">multiprocessing</code> across your CPU cores for large wordlists, and run sequentially for small ones to avoid unnecessary overhead. Optional salt support tries both <code class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 font-mono text-xs text-cyan-300">word+salt</code> and <code class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 font-mono text-xs text-cyan-300">salt+word</code>.
+    </p>
+  </div>
+
+  <!-- Storage -->
+  <div class="cyber-card rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white">Storage</h3>
+    </div>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      Every identify and crack result is saved to a local SQLite database (<code class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 font-mono text-xs text-emerald-300">results/vash.db</code>), so you can always look back at what you've run.
+    </p>
+  </div>
+
+  <!-- Encoding -->
+  <div class="cyber-card rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white">Encoding</h3>
+    </div>
+    <p class="text-sm text-slate-400 leading-relaxed">
+      A separate Base64 encode/decode module with full Unicode support — tested with both English and Arabic text.
+    </p>
+  </div>
+</section>
+
+<!-- Team Members (6 Members) -->
+<section class="max-w-5xl mx-auto mb-6 animate-fadeSlideUp">
+  <div class="cyber-card rounded-2xl p-6 sm:p-7">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-white">Team Members</h3>
+      </div>
+      <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-emerald-300">
+        {{ brand.TEAM_NAME }} · 6 MEMBERS
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div class="rounded-xl bg-[#050911]/90 border border-slate-800/90 hover:border-emerald-500/35 px-4 py-3.5 flex items-center gap-3 transition-all">
+        <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-mono text-xs font-bold text-emerald-300 shrink-0">01</span>
+        <span class="font-mono text-sm font-medium text-slate-200">Adham Eldouh</span>
+      </div>
+
+      <div class="rounded-xl bg-[#050911]/90 border border-slate-800/90 hover:border-emerald-500/35 px-4 py-3.5 flex items-center gap-3 transition-all">
+        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center font-mono text-xs font-bold text-cyan-300 shrink-0">02</span>
+        <span class="font-mono text-sm font-medium text-slate-200">Mohamed Shehab</span>
+      </div>
+
+      <div class="rounded-xl bg-[#050911]/90 border border-slate-800/90 hover:border-emerald-500/35 px-4 py-3.5 flex items-center gap-3 transition-all">
+        <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-mono text-xs font-bold text-emerald-300 shrink-0">03</span>
+        <span class="font-mono text-sm font-medium text-slate-200">Member 3</span>
+      </div>
+
+      <div class="rounded-xl bg-[#050911]/90 border border-slate-800/90 hover:border-emerald-500/35 px-4 py-3.5 flex items-center gap-3 transition-all">
+        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center font-mono text-xs font-bold text-cyan-300 shrink-0">04</span>
+        <span class="font-mono text-sm font-medium text-slate-200">Member 4</span>
+      </div>
+
+      <div class="rounded-xl bg-[#050911]/90 border border-slate-800/90 hover:border-emerald-500/35 px-4 py-3.5 flex items-center gap-3 transition-all">
+        <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-mono text-xs font-bold text-emerald-300 shrink-0">05</span>
+        <span class="font-mono text-sm font-medium text-slate-200">Member 5</span>
+      </div>
+
+      <div class="rounded-xl bg-[#050911]/90 border border-slate-800/90 hover:border-emerald-500/35 px-4 py-3.5 flex items-center gap-3 transition-all">
+        <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center font-mono text-xs font-bold text-cyan-300 shrink-0">06</span>
+        <span class="font-mono text-sm font-medium text-slate-200">Member 6</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

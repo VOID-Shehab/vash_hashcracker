@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ brand.BRAND_NAME }}{% endblock %} — {{ brand.BRAND_TAGLINE }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        keyframes: {
+          radarPulse: {
+            '0%': { transform: 'scale(0.6)', opacity: '0.95' },
+            '70%': { transform: 'scale(3.4)', opacity: '0' },
+            '100%': { transform: 'scale(3.4)', opacity: '0' },
+          },
+          centerGpsRing: {
+            '0%': {
+              width: '14px',
+              height: '14px',
+              opacity: '0',
+            },
+            '8%': {
+              opacity: '0.68',
+            },
+            '85%': {
+              width: '190vw',
+              height: '190vw',
+              opacity: '0.08',
+            },
+            '100%': {
+              width: '195vw',
+              height: '195vw',
+              opacity: '0',
+            },
+          },
+          progressIndeterminate: {
+            '0%': { transform: 'translateX(-100%) scaleX(0.4)' },
+            '50%': { transform: 'translateX(35%) scaleX(0.7)' },
+            '100%': { transform: 'translateX(220%) scaleX(0.4)' },
+          },
+          fadeSlideUp: {
+            '0%': { opacity: '0', transform: 'translateY(14px)' },
+            '100%': { opacity: '1', transform: 'translateY(0)' },
+          }
+        },
+        animation: {
+          radarPulse: 'radarPulse 2.6s cubic-bezier(0, 0, 0.2, 1) infinite',
+          centerGpsRing: 'centerGpsRing 10s cubic-bezier(0.22, 0.72, 0.3, 1) infinite',
+          progressBar: 'progressIndeterminate 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+          fadeSlideUp: 'fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --accent: {{ brand.PRIMARY_COLOR }};
+  }
+
+  /* Custom Cyber Web Scroller */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(16, 185, 129, 0.6) #060a12;
+  }
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #050911;
+    border-left: 1px solid rgba(16, 185, 129, 0.1);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #10b981, #06b6d4);
+    border-radius: 9999px;
+    border: 2px solid #050911;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #34d399, #22d3ee);
+  }
+
+  body {
+    background-color: #060a12;
+    color: #e2e8f0;
+    background-image:
+      radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.085), transparent 50%),
+      radial-gradient(circle at 80% 35%, rgba(6, 182, 212, 0.065), transparent 50%),
+      linear-gradient(to right, rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+      linear-gradient(to right, rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  }
+  .center-gps-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    border: 1.5px solid rgba(16, 185, 129, 0.5);
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.14), inset 0 0 24px rgba(16, 185, 129, 0.05);
+    pointer-events: none;
+  }
+  .cyber-card {
+    background: linear-gradient(180deg, rgba(12, 19, 32, 0.9) 0%, rgba(8, 13, 23, 0.95) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+  }
+  .cyber-card:hover {
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85), 0 0 24px -6px rgba(16, 185, 129, 0.2);
+  }
+  .nav-link.active {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 16px -4px rgba(16, 185, 129, 0.35);
+  }
+  #navLinks.open, #navLinks.active { display: flex; }
+  #loaderOverlay.active, #loaderOverlay.show { display: flex; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-200">
+
+<!-- Tactical Map / Radar Nodes Layer (Original 5 Ping Dots + Continuous Endless Center GPS Rings) -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+  <!-- Continuous Staggered Center GPS Rings (Every 2.5s in a 10s Slow Loop) -->
+  <span class="center-gps-ring animate-centerGpsRing" style="animation-delay: 0s;"></span>
+  <span class="center-gps-ring animate-centerGpsRing" style="animation-delay: -7.5s; border-color: rgba(6, 182, 212, 0.45); box-shadow: 0 0 28px rgba(6, 182, 212, 0.12), inset 0 0 24px rgba(6, 182, 212, 0.04);"></span>
+  <span class="center-gps-ring animate-centerGpsRing" style="animation-delay: -5s;"></span>
+  <span class="center-gps-ring animate-centerGpsRing" style="animation-delay: -2.5s; border-color: rgba(6, 182, 212, 0.45); box-shadow: 0 0 28px rgba(6, 182, 212, 0.12), inset 0 0 24px rgba(6, 182, 212, 0.04);"></span>
+
+  <!-- Node 1 (Top Left Sector) -->
+  <div class="absolute top-[18%] left-[12%] flex items-center justify-center">
+    <span class="absolute w-5 h-5 rounded-full border border-emerald-400/70 animate-radarPulse"></span>
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+  </div>
+
+  <!-- Node 2 (Top Right Sector) -->
+  <div class="absolute top-[24%] right-[14%] flex items-center justify-center">
+    <span class="absolute w-5 h-5 rounded-full border border-cyan-400/70 animate-radarPulse" style="animation-delay: 0.9s;"></span>
+    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+  </div>
+
+  <!-- Node 3 (Mid Left Sector) -->
+  <div class="absolute top-[56%] left-[8%] flex items-center justify-center">
+    <span class="absolute w-5 h-5 rounded-full border border-emerald-400/60 animate-radarPulse" style="animation-delay: 1.5s;"></span>
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+  </div>
+
+  <!-- Node 4 (Mid Right Sector) -->
+  <div class="absolute top-[62%] right-[10%] flex items-center justify-center">
+    <span class="absolute w-5 h-5 rounded-full border border-emerald-400/65 animate-radarPulse" style="animation-delay: 0.4s;"></span>
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
+  </div>
+
+  <!-- Node 5 (Bottom Center-Left Sector) -->
+  <div class="absolute bottom-[16%] left-[28%] flex items-center justify-center">
+    <span class="absolute w-5 h-5 rounded-full border border-cyan-400/60 animate-radarPulse" style="animation-delay: 2s;"></span>
+    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+  </div>
+</div>
+
+<!-- Scroll Progress Bar (Tracks Web Scroll Smoothly) -->
+<div class="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none">
+  <div id="scrollProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 shadow-[0_0_10px_#10b981] transition-[width] duration-75"></div>
+</div>
+
+<!-- Top Live Action Progress / Loading Strip -->
+<div id="topProgress" class="fixed top-[2px] left-0 right-0 h-[3px] z-50 bg-slate-900/80 overflow-hidden opacity-0 transition-opacity duration-300 pointer-events-none">
+  <div id="topProgressBar" class="h-full w-1/2 bg-gradient-to-r from-emerald-500 via-teal-300 to-cyan-400 animate-progressBar shadow-[0_0_10px_#10b981]"></div>
+</div>
+
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-[#060a12]/80 border-b border-emerald-500/15">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <a class="flex items-center gap-2.5 font-bold text-white tracking-tight group" href="{{ url_for('main.home') }}">
+      <span class="text-lg font-extrabold tracking-tight text-slate-100 group-hover:text-emerald-300 transition-colors">{{ brand.BRAND_NAME }}</span>
+    </a>
+
+    <button class="md:hidden flex flex-col justify-center items-center gap-1.5 w-10 h-10 rounded-lg bg-slate-900 border border-slate-700/80 text-emerald-400 hover:border-emerald-500/50 transition" id="navToggle" aria-label="Toggle menu">
+      <span class="w-5 h-0.5 bg-current rounded"></span>
+      <span class="w-5 h-0.5 bg-current rounded"></span>
+      <span class="w-5 h-0.5 bg-current rounded"></span>
+    </button>
+
+    <nav class="hidden md:flex items-center gap-1" id="navLinks">
+      <a href="{{ url_for('main.home') }}" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-300 hover:bg-emerald-500/[0.07] border border-transparent transition-all duration-200 {{ 'active' if request.endpoint=='main.home' }}">Home</a>
+      <a href="{{ url_for('main.identify_page') }}" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-300 hover:bg-emerald-500/[0.07] border border-transparent transition-all duration-200 {{ 'active' if request.endpoint=='main.identify_page' }}">Identify</a>
+      <a href="{{ url_for('main.crack_page') }}" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-300 hover:bg-emerald-500/[0.07] border border-transparent transition-all duration-200 {{ 'active' if request.endpoint=='main.crack_page' }}">Crack</a>
+      <a href="{{ url_for('main.encode_decode_page') }}" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-300 hover:bg-emerald-500/[0.07] border border-transparent transition-all duration-200 {{ 'active' if request.endpoint=='main.encode_decode_page' }}">Encode / Decode</a>
+      <a href="{{ url_for('main.history_page') }}" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-300 hover:bg-emerald-500/[0.07] border border-transparent transition-all duration-200 {{ 'active' if request.endpoint=='main.history_page' }}">History</a>
+      <a href="{{ url_for('main.about_page') }}" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-emerald-300 hover:bg-emerald-500/[0.07] border border-transparent transition-all duration-200 {{ 'active' if request.endpoint=='main.about_page' }}">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 animate-fadeSlideUp">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="relative z-10 border-t border-slate-800/90 bg-[#060a12]/80 py-6 text-xs font-mono text-slate-400">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>{{ brand.FOOTER_TEXT }} · <span class="text-emerald-400">{{ brand.PROJECT_NAME }}</span></span>
+    <span class="inline-flex items-center gap-2 text-slate-500">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      ACTIVE NODE
+    </span>
+  </div>
+</footer>
+
+<!-- Global Loading Overlay (Spinner + Progress + Status) -->
+<div class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-md px-4" id="loaderOverlay">
+  <div class="w-full max-w-sm rounded-2xl bg-[#0a101d] border border-emerald-500/30 p-6 shadow-[0_0_50px_-10px_rgba(16,185,129,0.3)] text-center">
+    <div class="relative w-14 h-14 mx-auto mb-4">
+      <div class="absolute inset-0 rounded-full border-2 border-emerald-500/20"></div>
+      <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-emerald-400 animate-spin"></div>
+      <div class="absolute inset-2 rounded-full border-2 border-transparent border-b-cyan-400 animate-spin" style="animation-direction: reverse; animation-duration: 0.9s;"></div>
+    </div>
+
+    <div class="text-sm font-mono font-semibold text-emerald-300 tracking-wide mb-1" id="loaderText">Working…</div>
+    <div class="text-[11px] font-mono text-slate-500 mb-4">Processing request</div>
+
+    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+      <div id="loaderProgressBar" class="h-full w-1/2 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400 animate-progressBar"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Update top scroll progress bar smoothly while scrolling
+  (function() {
+    const scrollBar = document.getElementById('scrollProgressBar');
+    if (!scrollBar) return;
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      scrollBar.style.width = pct + '%';
+    }
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress, { passive: true });
+    updateScrollProgress();
+  })();
+
+  window.CyberUI = {
+    startProgress() {
+      const bar = document.getElementById('topProgress');
+      if (bar) bar.style.opacity = '1';
+    },
+    stopProgress() {
+      const bar = document.getElementById('topProgress');
+      if (bar) bar.style.opacity = '0';
+    },
+    showLoader(text = 'Working…', percent = null) {
+      const overlay = document.getElementById('loaderOverlay');
+      const label = document.getElementById('loaderText');
+      const pBar = document.getElementById('loaderProgressBar');
+      if (label) label.textContent = text;
+      if (pBar) {
+        if (typeof percent === 'number') {
+          pBar.classList.remove('animate-progressBar');
+          pBar.style.width = Math.min(100, Math.max(0, percent)) + '%';
+        } else {
+          pBar.classList.add('animate-progressBar');
+          pBar.style.width = '50%';
+        }
+      }
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+      this.startProgress();
+    },
+    hideLoader() {
+      const overlay = document.getElementById('loaderOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      this.stopProgress();
+    }
+  };
+</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
