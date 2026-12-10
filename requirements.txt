@@ -1,0 +1,3 @@
+# Vash Web dependencies
+Flask>=3.0
+bcrypt>=4.0
